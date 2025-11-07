@@ -238,6 +238,10 @@ echo ""
 # 10. 安装必备软件
 echo "📥 [10/14] 安装必备软件..."
 
+# 更新软件源
+echo "   更新软件源..."
+apt-get update
+
 # VMware 工具（优先安装）
 echo "   安装 VMware 优化工具..."
 if ! dpkg -l | grep -q "^ii.*open-vm-tools"; then
@@ -264,7 +268,13 @@ apt-get install -y \
     apt-transport-https \
     ca-certificates \
     gnupg \
-    lsb-release
+    lsb-release \
+    tmux \
+    screen \
+    jq \
+    rsync \
+    ncdu \
+    duf
 
 # 压缩工具
 echo "   安装压缩工具..."
@@ -274,16 +284,71 @@ apt-get install -y \
     unrar \
     zip \
     unzip \
-    rar
+    rar \
+    bzip2 \
+    xz-utils
 
-# 开发工具
-echo "   安装开发工具..."
+# 开发工具基础
+echo "   安装开发工具基础..."
 apt-get install -y \
     build-essential \
+    gdb \
+    cmake \
+    make \
+    autoconf \
+    automake \
+    libtool \
+    pkg-config \
+    clang \
+    lldb
+
+# Python 开发环境
+echo "   安装 Python 开发环境..."
+apt-get install -y \
+    python3 \
     python3-pip \
     python3-dev \
-    gdb \
-    cmake
+    python3-venv \
+    python3-setuptools \
+    python3-wheel \
+    libssl-dev \
+    libffi-dev \
+    libsqlite3-dev \
+    libreadline-dev \
+    libbz2-dev \
+    libncurses5-dev \
+    libgdbm-dev \
+    liblzma-dev \
+    tk-dev \
+    uuid-dev
+
+# Node.js 和 npm（已安装最新版）
+if ! command -v node &> /dev/null; then
+    echo "   安装 Node.js 和 npm..."
+    curl -fsSL https://deb.nodesource.com/setup_lts.x | bash -
+    apt-get install -y nodejs
+    echo "   ✅ Node.js $(node --version) 和 npm $(npm --version) 已安装"
+else
+    echo "   ✓ Node.js $(node --version) 和 npm $(npm --version) 已安装"
+fi
+
+# 数据库客户端工具
+echo "   安装数据库工具..."
+apt-get install -y \
+    sqlite3 \
+    mysql-client \
+    postgresql-client
+
+# 网络工具
+echo "   安装网络工具..."
+apt-get install -y \
+    nmap \
+    netcat \
+    telnet \
+    traceroute \
+    whois \
+    dnsutils \
+    iputils-ping
 
 # 媒体工具
 echo "   安装媒体工具..."
@@ -306,6 +371,29 @@ if ! dpkg -l | grep -q "^ii.*zram-config"; then
 else
     echo "   ✓ ZRAM 已安装"
 fi
+
+# 安装常用 Python 包
+echo "   安装常用 Python 包..."
+pip3 install --upgrade pip
+pip3 install \
+    virtualenv \
+    pipenv \
+    requests \
+    numpy \
+    pandas \
+    matplotlib \
+    jupyter
+
+# 安装常用 npm 全局包
+echo "   安装常用 npm 全局包..."
+npm install -g \
+    yarn \
+    pnpm \
+    typescript \
+    ts-node \
+    nodemon \
+    pm2 \
+    http-server
 
 echo "   ✅ 完成"
 echo ""
@@ -384,6 +472,7 @@ echo "   ✓ 卸载了游戏和不必要的软件"
 echo "   ✓ 优化了输入法配置（卸载 IBus，保留 fcitx）"
 echo "   ✓ 安装了 VMware 优化工具（open-vm-tools）"
 echo "   ✓ 安装了必备系统工具"
+echo "   ✓ 安装了完整的开发环境"
 echo "   ✓ 安装了 Google Chrome 最新版"
 echo "   ✓ 安装了 Preload 性能优化"
 echo "   ✓ 安装了 ZRAM 内存压缩优化"
@@ -391,27 +480,70 @@ echo "   ✓ 启用了 SSD 优化（fstrim）"
 echo "   ✓ 优化了 Snap 包管理"
 echo ""
 echo "📦 已安装的软件："
-echo "   • VMware 工具: open-vm-tools, open-vm-tools-desktop"
-echo "   • 系统工具: htop, iotop, neofetch, git, vim, tree"
-echo "   • 压缩工具: 7zip, rar, unrar, zip"
-echo "   • 开发工具: build-essential, python3-pip, cmake"
-echo "   • 媒体工具: VLC, FFmpeg"
-echo "   • 浏览器: Google Chrome (最新版)"
-echo "   • 优化工具: Preload, BleachBit, ZRAM"
+echo ""
+echo "   🔧 系统工具:"
+echo "      • VMware: open-vm-tools, open-vm-tools-desktop"
+echo "      • 监控: htop, iotop, neofetch, ncdu, duf"
+echo "      • 终端: tmux, screen"
+echo "      • 版本控制: git"
+echo "      • 编辑器: vim"
+echo "      • 网络: curl, wget, nmap, netcat, telnet"
+echo "      • 其他: tree, jq, rsync"
+echo ""
+echo "   📦 压缩工具:"
+echo "      • 7zip, rar, unrar, zip, unzip, bzip2, xz-utils"
+echo ""
+echo "   💻 开发环境:"
+echo "      • C/C++: gcc $(gcc --version | head -1 | awk '{print $4}'), g++, clang, gdb, lldb"
+echo "      • 构建工具: make, cmake, autoconf, automake"
+echo "      • Python: $(python3 --version | awk '{print $2}'), pip3, virtualenv, pipenv"
+echo "      • Python 库: requests, numpy, pandas, matplotlib, jupyter"
+echo "      • Node.js: $(node --version), npm $(npm --version)"
+echo "      • npm 工具: yarn, pnpm, typescript, nodemon, pm2"
+echo "      • 数据库: sqlite3, mysql-client, postgresql-client"
+echo ""
+echo "   🎬 媒体工具:"
+echo "      • VLC, FFmpeg, ImageMagick"
+echo ""
+echo "   🌐 浏览器:"
+echo "      • Google Chrome (最新版)"
+echo ""
+echo "   ⚡ 优化工具:"
+echo "      • Preload, BleachBit, ZRAM, dconf-editor"
 echo ""
 echo "⚠️  建议重启系统以应用所有更改："
 echo "   sudo reboot"
 echo ""
-echo "💡 提示："
-echo "   • 运行 'neofetch' 查看系统信息"
-echo "   • 运行 'htop' 查看 CPU/内存使用"
-echo "   • 运行 'iotop' 查看磁盘 I/O"
-echo "   • 运行 'google-chrome' 启动 Chrome 浏览器"
-echo "   • 运行 'bleachbit' 进行深度清理"
+echo "💡 常用命令："
+echo "   • neofetch          - 查看系统信息"
+echo "   • htop              - 查看 CPU/内存使用"
+echo "   • iotop             - 查看磁盘 I/O"
+echo "   • ncdu              - 磁盘空间分析"
+echo "   • duf               - 磁盘使用情况（美化版）"
+echo "   • google-chrome     - 启动 Chrome 浏览器"
+echo "   • bleachbit         - 深度清理系统"
+echo "   • tmux              - 终端复用器"
 echo ""
-echo "📌 输入法说明："
+echo "� 开发环境验证："
+echo "   • gcc --version     - 查看 GCC 版本"
+echo "   • python3 --version - 查看 Python 版本"
+echo "   • node --version    - 查看 Node.js 版本"
+echo "   • npm --version     - 查看 npm 版本"
+echo "   • git --version     - 查看 Git 版本"
+echo ""
+echo "�📌 输入法说明："
 echo "   • 如果使用 fcitx，IBus 已被卸载"
 echo "   • 如需安装 fcitx: sudo apt install fcitx fcitx-pinyin"
 echo "   • 搜狗拼音需要 fcitx 框架支持"
+echo ""
+echo "🐍 Python 虚拟环境："
+echo "   • 创建虚拟环境: python3 -m venv myenv"
+echo "   • 激活虚拟环境: source myenv/bin/activate"
+echo "   • 或使用 pipenv: pipenv install"
+echo ""
+echo "📦 Node.js 包管理："
+echo "   • npm install <package>  - 使用 npm"
+echo "   • yarn add <package>     - 使用 yarn"
+echo "   • pnpm add <package>     - 使用 pnpm"
 echo ""
 
