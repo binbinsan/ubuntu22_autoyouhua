@@ -1,0 +1,25 @@
+# 过滤大文件
+*.deb
+*.vsix
+
+# 其他常见的大文件类型
+*.iso
+*.tar.gz
+*.zip
+*.rar
+*.7z
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# IDE 文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 依赖目录
+node_modules/
+
